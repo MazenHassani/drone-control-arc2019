@@ -7,16 +7,17 @@ import time
 from dronekit import connect, VehicleMode, LocationGlobalRelative, Command, LocationGlobal
 from pymavlink import mavutil
 
-#- Importing Tkinter: sudo apt-get install python-tk
-import Tkinter as tk
+#- Importing Tkinter: sudo apt-get install python3-tk
+import tkinter as tk
 
+from config import DRONE_CONNECTION, GROUND_SPEED, TAKEOFF_ALT
 
 #-- Connect to the vehicle
 print('Connecting...')
-vehicle = connect('udp:127.0.0.1:14551')
+vehicle = connect(DRONE_CONNECTION)
 
 #-- Setup the commanded flying speed
-gnd_speed = 5 # [m/s]
+gnd_speed = GROUND_SPEED # [m/s]
 
 #-- Define arm and takeoff
 def arm_and_takeoff(altitude):
@@ -89,63 +90,10 @@ def key(event):
     
 #---- MAIN FUNCTION
 #- Takeoff
-arm_and_takeoff(10)
+arm_and_takeoff(TAKEOFF_ALT)
  
 #- Read the keyboard with tkinter
 root = tk.Tk()
 print(">> Control the drone with the arrow keys. Press r for RTL mode")
 root.bind_all('<Key>', key)
 root.mainloop()
- 
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
-      

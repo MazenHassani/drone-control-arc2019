@@ -20,12 +20,13 @@ from dronekit import connect, VehicleMode, LocationGlobalRelative, Command, Loca
 from pymavlink import mavutil
 import argparse
 
+from config import DRONE_CONNECTION, GROUND_SPEED, TAKEOFF_ALT
+
 parser = argparse.ArgumentParser()
-parser.add_argument('--connect', default = '')
+parser.add_argument('--connect', default='')
 args = parser.parse_args()
 
-
-connection_string = args.connect
+connection_string = args.connect if args.connect else DRONE_CONNECTION
 
 #--------------------------------------------------
 #-------------- FUNCTIONS  
@@ -116,7 +117,7 @@ def get_current_mission(vehicle):
         n_wp, wpList
     """
 
-    print "Downloading mission"
+    print("Downloading mission")
     download_mission(vehicle)
     missionList = []
     n_WP        = 0
@@ -236,7 +237,7 @@ def add_angles(ang1, ang2):
 #-------------- INITIALIZE  
 #--------------------------------------------------      
 #-- Setup the commanded flying speed
-gnd_speed = 8 # [m/s]
+gnd_speed = GROUND_SPEED # [m/s]
 radius    = 80
 max_lat_speed = 4
 k_err_vel   = 0.2
@@ -264,13 +265,13 @@ while True:
         n_WP, missionList = get_current_mission(vehicle)
         time.sleep(2)
         if n_WP > 0:
-            print ("A valid mission has been uploaded: takeoff!")
+            print("A valid mission has been uploaded: takeoff!")
             mode = 'TAKEOFF'
             
     elif mode == 'TAKEOFF':
         time.sleep(1)
         #-- Takeoff
-        arm_and_takeoff(5)
+        arm_and_takeoff(TAKEOFF_ALT)
         
       
         #-- Change mode, set the ground speed
@@ -284,7 +285,7 @@ while True:
         time_flight = 2.0*math.pi*radius/gnd_speed*n_turns
         time0 = time.time()
 
-        print ("Swiitch mode to MISSION")
+        print("Swiitch mode to MISSION")
         
     elif mode == 'MISSION':
         #-- We command the velocity in order to maintain the vehicle on track
@@ -297,7 +298,7 @@ while True:
         dist_2_wp   = distance_to_current_waypoint(vehicle)
         
         try:
-            print "bearing  %.0f  dist = %.0f"%(bearing*180.0/3.14, dist_2_wp)
+            print("bearing  %.0f  dist = %.0f"%(bearing*180.0/3.14, dist_2_wp))
             heading = add_angles(bearing,-direction*0.5*math.pi)
             #print heading*180.0/3.14
             condition_yaw(heading*180/3.14)
@@ -305,78 +306,25 @@ while True:
             v_x     = gnd_speed
             v_y     = -direction*k_err_vel*(radius - dist_2_wp)
             v_y     = saturate(v_y, -max_lat_speed, max_lat_speed)
-            print "v_x = %.1f  v_y = %.1f"%(v_x, v_y)
+            print("v_x = %.1f  v_y = %.1f"%(v_x, v_y))
             set_velocity_body(vehicle, v_x, v_y, 0.0)
             
         except Exception as e:
-            print e
+            print(e)
 
 
         if time.time() > time0 + time_flight: 
             ChangeMode(vehicle, 'RTL')    
             clear_mission(vehicle)        
             mode = 'BACK'
-            print (">> time to head Home: switch to BACK")
+            print(">> time to head Home: switch to BACK")
             
     elif mode == "BACK":
         if vehicle.location.global_relative_frame.alt < 1:
-            print (">> Switch to GROUND mode, waiting for new missions")
+            print(">> Switch to GROUND mode, waiting for new missions")
             mode = 'GROUND'
     
     
     
     
     time.sleep(0.5)
-
-
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
-      

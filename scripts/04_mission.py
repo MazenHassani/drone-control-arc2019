@@ -14,6 +14,8 @@ import time
 from dronekit import connect, VehicleMode, LocationGlobalRelative, Command, LocationGlobal
 from pymavlink import mavutil
 
+from config import DRONE_CONNECTION, GROUND_SPEED, TAKEOFF_ALT
+
 #--------------------------------------------------
 #-------------- FUNCTIONS  
 #--------------------------------------------------
@@ -76,7 +78,7 @@ def get_current_mission(vehicle):
         n_wp, wpList
     """
 
-    print "Downloading mission"
+    print("Downloading mission")
     download_mission(vehicle)
     missionList = []
     n_WP        = 0
@@ -129,7 +131,7 @@ def ChangeMode(vehicle, mode):
 #-------------- INITIALIZE  
 #--------------------------------------------------      
 #-- Setup the commanded flying speed
-gnd_speed = 10 # [m/s]
+gnd_speed = GROUND_SPEED # [m/s]
 mode      = 'GROUND'
 
 #--------------------------------------------------
@@ -137,7 +139,7 @@ mode      = 'GROUND'
 #--------------------------------------------------    
 #-- Connect to the vehicle
 print('Connecting...')
-vehicle = connect('udp:127.0.0.1:14551')
+vehicle = connect(DRONE_CONNECTION)
 #vehicle = connect('tcp:127.0.0.1:5762', wait_ready=True)
 
 
@@ -151,7 +153,7 @@ while True:
         n_WP, missionList = get_current_mission(vehicle)
         time.sleep(2)
         if n_WP > 0:
-            print ("A valid mission has been uploaded: takeoff!")
+            print("A valid mission has been uploaded: takeoff!")
             mode = 'TAKEOFF'
             
     elif mode == 'TAKEOFF':
@@ -163,7 +165,7 @@ while True:
         print("Home waypoint added to the mission")
         time.sleep(1)
         #-- Takeoff
-        arm_and_takeoff(10)
+        arm_and_takeoff(TAKEOFF_ALT)
         
         #-- Change the UAV mode to AUTO
         print("Changing to AUTO")
@@ -172,7 +174,7 @@ while True:
         #-- Change mode, set the ground speed
         vehicle.groundspeed = gnd_speed
         mode = 'MISSION'
-        print ("Swiitch mode to MISSION")
+        print("Swiitch mode to MISSION")
         
     elif mode == 'MISSION':
         #-- Here we just monitor the mission status. Once the mission is completed we go back
@@ -180,12 +182,12 @@ while True:
         #-- vehicle.commands.next is the waypoint the vehicle is going to
         #-- once next == cout, we just go home
         
-        print ("Current WP: %d of %d "%(vehicle.commands.next, vehicle.commands.count))
+        print("Current WP: %d of %d "%(vehicle.commands.next, vehicle.commands.count))
         if vehicle.commands.next == vehicle.commands.count:
-            print ("Final waypoint reached: go back home")
+            print("Final waypoint reached: go back home")
             #-- First we clear the flight mission
             clear_mission(vehicle)
-            print ("Mission deleted")
+            print("Mission deleted")
             
             #-- We go back home
             ChangeMode(vehicle,"RTL")
@@ -193,63 +195,10 @@ while True:
             
     elif mode == "BACK":
         if vehicle.location.global_relative_frame.alt < 1:
-            print ("Switch to GROUND mode, waiting for new missions")
+            print("Switch to GROUND mode, waiting for new missions")
             mode = 'GROUND'
     
     
     
     
     time.sleep(0.5)
-
-
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
-      
